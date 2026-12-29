@@ -8,6 +8,7 @@
 import BiquadraticSOS.OrderedField
 import BiquadraticSOS.DimensionAndGauge
 import BiquadraticSOS.ZarankiewiczDisproof
+import BiquadraticSOS.GenericRankSeparation
 
 #print axioms BiquadraticSOS.dim_kernel_identity
 #print axioms BiquadraticSOS.sym_rank_cauchy_schwarz
@@ -26,3 +27,6 @@ import BiquadraticSOS.ZarankiewiczDisproof
 #print axioms BiquadraticSOS.pataki_beats_mn_minus_2_ge4
 #print axioms BiquadraticSOS.pataki_beats_mn_minus_2_3_ge5
 #print axioms BiquadraticSOS.table1_exact_certifications
+#print axioms BiquadraticSOS.mod2_left_inv_implies_zero_kernel
+#print axioms BiquadraticSOS.jacobian_4_4_rank8_full_surjective
+#print axioms BiquadraticSOS.typical_vs_maximal_separation_4_4
