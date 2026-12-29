@@ -11,6 +11,9 @@ import BiquadraticSOS.ZarankiewiczDisproof
 
 #print axioms BiquadraticSOS.dim_kernel_identity
 #print axioms BiquadraticSOS.sym_rank_cauchy_schwarz
+#print axioms BiquadraticSOS.multiquadratic_dim_le_gram
+#print axioms BiquadraticSOS.multiquadratic_prod_ge_sq
+#print axioms BiquadraticSOS.biquadratic_nonasymp_lb_strict
 #print axioms BiquadraticSOS.so_gauge_annihilation
 #print axioms BiquadraticSOS.diagonally_dominant_psd
 #print axioms BiquadraticSOS.pataki_rank_reduction_psd

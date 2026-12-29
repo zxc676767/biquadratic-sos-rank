@@ -51,7 +51,7 @@ We disprove the Cui--Qi--Xu conjecture dramatically and determine the true quadr
 \;\le\; \BSR(m,n) \;\le\;
 \left\lfloor\frac{-1+\sqrt{1+2m(m+1)n(n+1)}}{2}\right\rfloor.
 \]
-Asymptotically, $(1-\frac{1}{\sqrt{2}})mn - O(m+n) \le \BSR(m,n) \le \frac{1}{\sqrt{2}}mn + O(m+n)$ as $m,n\to\infty$. In particular, since $z(n,n)=O(n^{3/2})$ by the K\H{o}v\'ari--S\'os--Tur\'an theorem, the ratio $\BSR(n,n)/z(n,n)$ diverges as $\Omega(\sqrt{n})$. Concretely, $\BSR(3,n)>z(3,n)$ for every $n\ge 7$ (beginning with $\BSR(3,7)\ge 11>10=z(3,7)$), $\BSR(n,n)>z(n,n)$ for every $n\ge 9$ (beginning with $\BSR(9,9)\ge 31>30\ge z(9,9)$), and for every fixed $m\ge 3$ one has $\BSR(m,n)>z(m,n)$ for all sufficiently large $n$ (explaining why $m=2$, where $2-\sqrt{1}=1$, was deceptively tight). Simultaneously, our Pataki--Barvinok upper bound improves the previous best bound $mn-2$ by a constant factor $\frac{1}{\sqrt{2}}\approx 0.7071$ and strictly beats $mn-2$ for all $m,n\ge 4$ and all $(3,n)$ with $n\ge 5$. We also derive analogous quadratic bounds for $\Pi$-equivariant symmetric biquadratic forms and accompany the paper with a complete zero-\texttt{sorry} Lean~4.16.0 formalization of all algebraic, combinatorial, and universal disproof theorems.
+Asymptotically, $(1-\frac{1}{\sqrt{2}})mn + \frac{1}{2} < \BSR(m,n) \le \frac{1}{\sqrt{2}}mn + O(m+n)$ (with the lower bound holding \emph{non-asymptotically} for every $m,n\ge 2$). In particular, since $z(n,n)=O(n^{3/2})$ by the K\H{o}v\'ari--S\'os--Tur\'an theorem, the ratio $\BSR(n,n)/z(n,n)$ diverges as $\Omega(\sqrt{n})$. Concretely, $\BSR(3,n)>z(3,n)$ for every $n\ge 7$ (beginning with $\BSR(3,7)\ge 11>10=z(3,7)$), $\BSR(n,n)>z(n,n)$ for every $n\ge 9$ (beginning with $\BSR(9,9)\ge 31>30\ge z(9,9)$), and for every fixed $m\ge 3$ one has $\BSR(m,n)>z(m,n)$ for all sufficiently large $n$ (explaining why $m=2$, where $2-\sqrt{1}=1$, was deceptively tight). Simultaneously, our Pataki--Barvinok upper bound improves the previous best bound $mn-2$ by a constant factor $\frac{1}{\sqrt{2}}\approx 0.7071$ and strictly beats $mn-2$ for all $m,n\ge 4$ and all $(3,n)$ with $n\ge 5$. We further extend our entire gauge-Jacobian and Pataki--Barvinok theory to $\Pi$-equivariant symmetric biquadratic forms and to arbitrary \emph{$d$-quadratic multilinear forms} $P(x^{(1)},\dots,x^{(d)})\in\bigotimes_{j=1}^d\Sym^2(\R^{n_j})$ ($d\ge 2$), establishing the exact multilinear scaling $(1-\sqrt{1-2^{1-d}})M - O(M/\min_j n_j) \le \operatorname{MSR}(n_1,\dots,n_d) \le 2^{(1-d)/2}M + O(M/\min_j n_j)$ where $M=\prod_{j=1}^d n_j$. All $17$ core algebraic, multilinear, combinatorial, and universal disproof theorems are verified in a zero-dependency, zero-\texttt{sorry} Lean~4.16.0 formalization.
 \end{abstract}
 
 \subjclass[2010]{Primary 14P10, 15A69; Secondary 90C22, 05C35}
@@ -198,6 +198,22 @@ r_+ \binom{n+1}{2} - \binom{r_+}{2} + r_- \binom{n}{2} - \binom{r_-}{2} \;\ge\; 
 \]
 yielding $\SBSR_{\pm}(n) \ge \bigl(1 - \frac{1}{\sqrt{2}}\bigr) n^2 - O(n)$.
 \end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal Two-Sided Bounds for $d$-Quadratic Multilinear Forms]\label{thm:multiquad}
+For any integer $d\ge 2$ and dimensions $\mathbf{n}=(n_1,\dots,n_d)\in\Z_{\ge 1}^d$, let $V_{\mathbf{n}}:=\bigotimes_{j=1}^d\Sym^2(\R^{n_j})$ be the space of real $d$-quadratic forms $P(x^{(1)},\dots,x^{(d)})$, with $M:=\prod_{j=1}^d n_j$ and $N(\mathbf{n}):=\dim V_{\mathbf{n}}=\prod_{j=1}^d\binom{n_j+1}{2}$, and let $\operatorname{MSR}(\mathbf{n})$ denote the maximum SOS rank over all sums of squares of multilinear forms $\sum_{k=1}^r L_k(x^{(1)},\dots,x^{(d)})^2\in V_{\mathbf{n}}$. Then $N(\mathbf{n})\le\binom{M+1}{2}$, $2^d N(\mathbf{n})\ge M^2$, and
+\begin{equation}\label{eq:msr-sandwich}
+\left\lceil M+\frac{1}{2}-\sqrt{\Bigl(M+\frac{1}{2}\Bigr)^2-2N(\mathbf{n})}\right\rceil
+\;\le\; \operatorname{MSR}(\mathbf{n}) \;\le\;
+\left\lfloor\frac{-1+\sqrt{1+8N(\mathbf{n})}}{2}\right\rfloor.
+\end{equation}
+As $\min_j n_j\to\infty$ with $d\ge 2$ fixed,
+\[
+\Bigl(1-\sqrt{1-2^{1-d}}\Bigr)M - O\!\left(\frac{M}{\min_j n_j}\right)
+\;\le\; \operatorname{MSR}(\mathbf{n}) \;\le\;
+2^{\frac{1-d}{2}}M + O\!\left(\frac{M}{\min_j n_j}\right)
+\]
+(for example, triquadratic forms $d=3$ satisfy $(1-\frac{\sqrt{3}}{2})n_1 n_2 n_3 \lesssim \operatorname{MSR}(n_1,n_2,n_3) \lesssim \frac{1}{2}n_1 n_2 n_3$). Moreover, at $d=2$, $r_{\mathrm{lb}}(m,n) > (1-\frac{1}{\sqrt{2}})mn + \frac{1}{2}$ holds \emph{non-asymptotically} for every $m,n\ge 2$.
 \end{theorem}
 
 \section{Gram Spectrahedron, Interior Point, and Gauge Symmetry}\label{sec:gram}
@@ -393,11 +409,24 @@ Maximizing $\psi(r_+, r_-)$ subject to $r_+ + r_- = r$ via Cauchy--Schwarz gives
 Setting this strictly below $N_{\mathrm{sym}}(n) = \frac{n^4}{8} + O(n^3)$ yields $\frac{r}{2}n^2 - \frac{r^2}{4} < \frac{n^4}{8}$, i.e., $(r - n^2)^2 > \frac{1}{2}n^4$, forcing $r > \bigl(1 - \frac{1}{\sqrt{2}}\bigr)n^2 - O(n)$ for Lebesgue-almost every $P\in\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$.
 \end{proof}
 
+\subsection{Proof of Theorem~\ref{thm:multiquad} ($d$-quadratic multilinear forms)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:multiquad}]
+Let $w(x^{(1)},\dots,x^{(d)}):=x^{(1)}\otimes\cdots\otimes x^{(d)}\in\R^M$ ($M=\prod_{j=1}^d n_j$), and define the multilinear Gram map $\mathcal{L}_{\mathbf{n}}:\mathbb{S}^M\to V_{\mathbf{n}}$ by $\mathcal{L}_{\mathbf{n}}(G):=w^T G w$. Exactly as in Lemma~\ref{lem:interior}(a), assigning each canonical basis monomial $\prod_{j=1}^d x^{(j)}_{a_j} x^{(j)}_{b_j}$ uniformly across its $m(\mathbf{a},\mathbf{b})\in\{1,2,\dots,2^d\}$ symmetric matrix positions defines a linear right inverse $\mathcal{S}_{\mathbf{n}}:V_{\mathbf{n}}\to\mathbb{S}^M$ with $\|\mathcal{S}_{\mathbf{n}}(P)\|_{\max}\le\|P\|_\infty$. Thus $\mathcal{L}_{\mathbf{n}}$ is surjective (giving $N(\mathbf{n})\le\binom{M+1}{2}$, also proved directly by induction on $d$ in Section~\ref{sec:lean}), and $P_0:=\prod_{j=1}^d\|x^{(j)}\|^2=\mathcal{L}_{\mathbf{n}}(I_M)$ satisfies $P\in\Sigma_{\mathbf{n}}$ whenever $\|P-P_0\|_\infty\le\frac{1}{M}$ by diagonal dominance, so $\Sigma_{\mathbf{n}}$ has nonempty interior in $V_{\mathbf{n}}$.
+
+For the lower bound in \eqref{eq:msr-sandwich}, replacing $\R^{m\times n}$ by $\bigotimes_{j=1}^d\R^{n_j}\cong\R^M$ in Lemma~\ref{lem:gauge} yields the exact $\so(s)$-gauge Jacobian bound $\rank(d\Phi_s(A))\le s M - \binom{s}{2}$ on linearly independent tuples $A\in U_s$, so Sard's theorem forces $\sosrank(P)\ge \min\{r: rM-\binom{r}{2}\ge N(\mathbf{n})\}$ for Lebesgue-almost every $P\in\Sigma_{\mathbf{n}}$. For the upper bound, replacing $\mathcal{L}$ by $\mathcal{L}_{\mathbf{n}}$ in the proof of Theorem~\ref{thm:upper} forces $\binom{r+1}{2}\le N(\mathbf{n})$ for every minimal-rank Gram matrix. Since $2^d N(\mathbf{n})=\prod_{j=1}^d n_j(n_j+1) = M^2(1+O(1/\min_j n_j))\ge M^2$, expanding \eqref{eq:msr-sandwich} yields the stated asymptotic constants $1-\sqrt{1-2^{1-d}}$ and $2^{(1-d)/2}$. Finally, at $d=2$ and any $m,n\ge 2$,
+\[
+\Bigl(mn+\frac{1}{2}\Bigr)^2 - 2N(m,n)
+= \frac{1}{2}(mn)^2 - \frac{1}{2}mn(m+n-1) + \frac{1}{4} \;<\; \frac{1}{2}(mn)^2
+\]
+(since $m+n-1\ge 3$ and $mn\ge 4$; certified in Lean~4), giving $r_{\mathrm{lb}}(m,n) > (1-\frac{1}{\sqrt{2}})mn + \frac{1}{2}$ for all $m,n\ge 2$.
+\end{proof}
+
 \section{Complete Machine-Checked Verification in Lean~4.16.0}\label{sec:lean}
 
 Every algebraic identity, gauge-symmetry annihilation lemma, interior-ball PSD certificate, Pataki rank-reduction step, K\H{o}v\'ari--S\'os--Tur\'an inequality, and universal disproof inequality of this paper has been formally verified in a self-contained, zero-dependency, zero-\texttt{sorry} Lean~4.16.0 project (\texttt{lean/}, audited via \texttt{lake build} and \texttt{\#print axioms}):
 \begin{enumerate}[label=\textup{(\arabic*)}]
-\item \emph{Exact kernel and symmetric dimension identities} (Lemma~\ref{lem:interior}(a), Theorem~\ref{thm:sym}): universal proofs for all $m,n\in\N$ that $\binom{mn+1}{2}=\binom{m+1}{2}\binom{n+1}{2}+\binom{m}{2}\binom{n}{2}$ and $(r_+ + r_-)^2 \le 4\bigl(\binom{r_++1}{2}+\binom{r_-+1}{2}\bigr)$.
+\item \emph{Exact kernel, symmetric, and $d$-quadratic multilinear dimension identities} (Lemma~\ref{lem:interior}(a), Theorems~\ref{thm:sym} and \ref{thm:multiquad}): universal proofs for all $m,n\in\N$ and arbitrary dimension lists $\mathbf{n}$ that $\binom{mn+1}{2}=\binom{m+1}{2}\binom{n+1}{2}+\binom{m}{2}\binom{n}{2}$, $(r_+ + r_-)^2 \le 4\bigl(\binom{r_++1}{2}+\binom{r_-+1}{2}\bigr)$, $\prod_j\binom{n_j+1}{2}\le\binom{\prod_j n_j+1}{2}$, $2^d\prod_j\binom{n_j+1}{2}\ge(\prod_j n_j)^2$, and the non-asymptotic strict bound $4((mn+\frac{1}{2})^2-2N(m,n))<2(mn)^2$ for all $m,n\ge 2$.
 \item \emph{Diagonally dominant interior-ball PSD certificate} (Lemma~\ref{lem:interior}(b)): formal proof over any ordered field that any symmetric matrix $G$ satisfying $G_{aa}\ge\sum_{b\neq a}|G_{ab}|$ satisfies $u^T G u\ge 0$ for all vectors $u$.
 \item \emph{Orthogonal $\so(r)$-gauge annihilation and Pataki rank-reduction step} (Lemma~\ref{lem:gauge}(b), Theorem~\ref{thm:upper}): formal proof over any ordered field that $\sum_{k,j}\Omega_{kj} L_k L_j = 0$ for every skew-symmetric $\Omega$, and that $G'=B(I_r - t^* Y)B^T$ preserves positivity and $\mathcal{L}(G')=\mathcal{L}(G)$ whenever $\mathcal{L}(B Y B^T)=0$.
 \item \emph{Complete K\H{o}v\'ari--S\'os--Tur\'an bounds and universal disproof of Cui--Qi--Xu} (Lemma~\ref{lem:kst}, Theorem~\ref{thm:lower}): formal proof of $e\le n+\binom{m}{2}$ and $e(e-m)\le mn(n-1)$ from the cherry-counting bound $\sum\binom{d_i}{2}\le\binom{n}{2}$; universal proof that $z(3,n) < r_{\mathrm{lb}}(3,n)$ for \emph{all} $n\ge 7$; universal proof that $z(n,n) < r_{\mathrm{lb}}(n,n)$ for \emph{all} $n\ge 9$; universal proof that $z(m,n) < r_{\mathrm{lb}}(m,n)$ for \emph{all} $m\ge 3$ and $n\ge m^2$.

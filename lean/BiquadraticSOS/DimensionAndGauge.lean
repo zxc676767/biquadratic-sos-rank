@@ -119,6 +119,114 @@ theorem sym_rank_cauchy_schwarz (r1 r2 : Nat) :
     simp only [Nat.add_mul, Nat.one_mul]; omega
   omega
 
+/-- Product of dimensions `M(ns) = ∏ n_j` and symmetric-square dimension `N(ns) = ∏ C(n_j + 1, 2)`
+    for arbitrary `d`-quadratic multilinear forms. -/
+def listProd : List Nat → Nat
+  | [] => 1
+  | a :: rest => a * listProd rest
+
+def symSqDim : List Nat → Nat
+  | [] => 1
+  | a :: rest => choose2 (a + 1) * symSqDim rest
+
+/-- **Theorem 1.4(a) (Multilinear Gram Kernel Nonnegativity for ALL `d ≥ 1`)**:
+    For every list of dimensions `ns`, `∏ C(n_j + 1, 2) ≤ C(∏ n_j + 1, 2)`,
+    certifying `dim V_{n_1,...,n_d} ≤ dim S^M` inductively from `dim_kernel_identity`. -/
+theorem multiquadratic_dim_le_gram (ns : List Nat) :
+    symSqDim ns ≤ choose2 (listProd ns + 1) := by
+  induction ns with
+  | nil => decide
+  | cons a rest ih =>
+    simp only [symSqDim, listProd]
+    have hmul : choose2 (a + 1) * symSqDim rest ≤ choose2 (a + 1) * choose2 (listProd rest + 1) :=
+      Nat.mul_le_mul_left (choose2 (a + 1)) ih
+    have hid := dim_kernel_identity a (listProd rest)
+    omega
+
+/-- **Theorem 1.4(b) (Exact Universal Lower Factor for `d`-Quadratic Forms)**:
+    For every list `ns` of length `d`, `2^d * symSqDim ns ≥ (listProd ns)^2`. -/
+theorem multiquadratic_prod_ge_sq (ns : List Nat) :
+    (listProd ns) * (listProd ns) ≤ (2 ^ ns.length) * symSqDim ns := by
+  induction ns with
+  | nil => decide
+  | cons a rest ih =>
+    simp only [listProd, symSqDim, List.length_cons, Nat.pow_succ]
+    have h2 : 2 * choose2 (a + 1) = (a + 1) * a := by
+      have h := two_mul_choose2 (a + 1)
+      have hs : a + 1 - 1 = a := by omega
+      rw [hs] at h; exact h
+    have ha2 : a * a ≤ 2 * choose2 (a + 1) := by
+      rw [h2]; simp only [Nat.add_mul, Nat.one_mul]; omega
+    have hcomb : (a * a) * (listProd rest * listProd rest) ≤
+        (2 * choose2 (a + 1)) * ((2 ^ rest.length) * symSqDim rest) :=
+      Nat.mul_le_mul ha2 ih
+    have hlhs : (a * listProd rest) * (a * listProd rest) =
+        (a * a) * (listProd rest * listProd rest) := by
+      rw [Nat.mul_assoc a (listProd rest), ← Nat.mul_assoc (listProd rest) a,
+          Nat.mul_comm (listProd rest) a, Nat.mul_assoc a (listProd rest), ← Nat.mul_assoc]
+    have hrhs : (2 ^ rest.length * 2) * (choose2 (a + 1) * symSqDim rest) =
+        (2 * choose2 (a + 1)) * ((2 ^ rest.length) * symSqDim rest) := by
+      rw [Nat.mul_comm (2 ^ rest.length) 2, Nat.mul_assoc 2 (2 ^ rest.length),
+          ← Nat.mul_assoc (2 ^ rest.length) (choose2 (a + 1)),
+          Nat.mul_comm (2 ^ rest.length) (choose2 (a + 1)),
+          Nat.mul_assoc (choose2 (a + 1)), ← Nat.mul_assoc 2 (choose2 (a + 1))]
+    rw [hlhs, hrhs]; exact hcomb
+
+/-- **Theorem 1.1 (Non-Asymptotic Strict Quadratic Lower Bound for Biquadratic Forms)**:
+    For ALL `m ≥ 2, n ≥ 2`, `4 * ((mn + 1/2)^2 - 2*N(m,n)) < 2 * (mn)^2`,
+    proving `r_lb(m, n) > (1 - 1/√2) * m * n + 1/2` with ZERO asymptotic error term! -/
+theorem biquadratic_nonasymp_lb_strict (m n : Nat) (hm : 2 ≤ m) (hn : 2 ≤ n) :
+    (2 * m * n + 1) * (2 * m * n + 1) - 8 * (choose2 (m + 1) * choose2 (n + 1)) <
+      2 * (m * n) * (m * n) := by
+  have h2m := two_mul_choose2 (m + 1)
+  have h2n := two_mul_choose2 (n + 1)
+  have hsm : m + 1 - 1 = m := by omega
+  have hsn : n + 1 - 1 = n := by omega
+  rw [hsm] at h2m; rw [hsn] at h2n
+  have h8 : 8 * (choose2 (m + 1) * choose2 (n + 1)) = 2 * (((m + 1) * m) * ((n + 1) * n)) := by
+    have h4 := mul4_eq (choose2 (m + 1)) (choose2 (n + 1))
+    rw [h2m, h2n] at h4
+    omega
+  rw [h8]
+  obtain ⟨a, rfl⟩ : ∃ a, m = a + 2 := ⟨m - 2, by omega⟩
+  obtain ⟨b, rfl⟩ : ∃ b, n = b + 2 := ⟨n - 2, by omega⟩
+  have hL : (2 * (a + 2) * (b + 2) + 1) * (2 * (a + 2) * (b + 2) + 1) =
+      4 * ((a + 2) * (b + 2)) * ((a + 2) * (b + 2)) + 4 * ((a + 2) * (b + 2)) + 1 := by
+    have h2ab : 2 * (a + 2) * (b + 2) = 2 * ((a + 2) * (b + 2)) := Nat.mul_assoc 2 (a + 2) (b + 2)
+    rw [h2ab]
+    let x := (a + 2) * (b + 2)
+    change (2 * x + 1) * (2 * x + 1) = 4 * x * x + 4 * x + 1
+    simp only [Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul]
+    have h4x : 2 * x * (2 * x) = 4 * x * x := by
+      rw [Nat.mul_assoc 2 x (2 * x), ← Nat.mul_assoc x 2 x, Nat.mul_comm x 2,
+          Nat.mul_assoc 2 x x, ← Nat.mul_assoc 2 2 (x * x), ← Nat.mul_assoc 4 x x]
+    omega
+  have hR : 2 * (((a + 2 + 1) * (a + 2)) * ((b + 2 + 1) * (b + 2))) =
+      2 * ((a + 2) * (b + 2)) * ((a + 2) * (b + 2)) +
+      2 * (((a + 2) * (b + 2)) * (a + b + 5)) := by
+    have hstep : ((a + 2 + 1) * (a + 2)) * ((b + 2 + 1) * (b + 2)) =
+        ((a + 2) * (b + 2)) * ((a + 2 + 1) * (b + 2 + 1)) := by
+      rw [Nat.mul_assoc, ← Nat.mul_assoc (a + 2) (b + 2 + 1),
+          Nat.mul_comm (a + 2) (b + 2 + 1), Nat.mul_assoc (b + 2 + 1),
+          ← Nat.mul_assoc (a + 2 + 1) (b + 2 + 1), Nat.mul_comm ((a + 2 + 1) * (b + 2 + 1))]
+    have hexp : (a + 2 + 1) * (b + 2 + 1) = (a + 2) * (b + 2) + (a + b + 5) := by
+      simp only [Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul]; omega
+    rw [hstep, hexp, Nat.mul_add, Nat.mul_add, ← Nat.mul_assoc 2 ((a + 2) * (b + 2)) ((a + 2) * (b + 2))]
+  rw [hL, hR]
+  have hge5 : 5 * ((a + 2) * (b + 2)) ≤ ((a + 2) * (b + 2)) * (a + b + 5) := by
+    rw [Nat.mul_comm 5]
+    exact Nat.mul_le_mul_left _ (by omega)
+  have hpos : 4 ≤ (a + 2) * (b + 2) :=
+    Nat.mul_le_mul (show 2 ≤ a + 2 by omega) (show 2 ≤ b + 2 by omega)
+  have hpos2 : 16 ≤ ((a + 2) * (b + 2)) * ((a + 2) * (b + 2)) :=
+    Nat.mul_le_mul hpos hpos
+  have h4x : 4 * ((a + 2) * (b + 2)) * ((a + 2) * (b + 2)) =
+      4 * (((a + 2) * (b + 2)) * ((a + 2) * (b + 2))) := Nat.mul_assoc 4 _ _
+  have h2x : 2 * ((a + 2) * (b + 2)) * ((a + 2) * (b + 2)) =
+      2 * (((a + 2) * (b + 2)) * ((a + 2) * (b + 2))) := Nat.mul_assoc 2 _ _
+  rw [h4x, h2x]
+  omega
+
 section OrderedFieldCore
 
 variable {R : Type} [OrdField R]
