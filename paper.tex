@@ -192,7 +192,7 @@ For every integer $n\ge 2$:
 \binom{r_+ + 1}{2} + \binom{r_- + 1}{2} \;\le\; N_{\mathrm{sym}}(n),
 \]
 whence $\SBSR_{\pm}(n) \le \bigl\lfloor\sqrt{4 N_{\mathrm{sym}}(n)}\bigr\rfloor = \frac{1}{\sqrt{2}}n^2 + O(n)$ and $\SBSR_{+}(n) \le \bigl\lfloor\frac{-1+\sqrt{1+8 N_{\mathrm{sym}}(n)}}{2}\bigr\rfloor = \frac{1}{2}n^2 + O(n)$.
-\item Conversely, Lebesgue-almost every $P\in\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$ requires every decomposition \eqref{eq:sym-sos} to satisfy
+\item Conversely, Lebesgue-almost every $P\in\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$ requires every linearly independent (in particular, every minimal) decomposition \eqref{eq:sym-sos} ($r_+\le\binom{n+1}{2}$, $r_-\le\binom{n}{2}$) to satisfy
 \[
 r_+ \binom{n+1}{2} - \binom{r_+}{2} + r_- \binom{n}{2} - \binom{r_-}{2} \;\ge\; N_{\mathrm{sym}}(n),
 \]
@@ -272,7 +272,7 @@ Let $m,n\ge 1$ and $0\le r\le mn$.
 \end{lemma}
 
 \begin{proof}
-(a) Clearly $\Phi_s(U_s)\subseteq\Sigma_{m,n}^{(s)}\subseteq\Sigma_{m,n}^{(r)}$ for all $s\le r$. Conversely, let $P=\sum_{k=1}^r (x^T A_k y)^2\in\Sigma_{m,n}^{(r)}$, and let $W:=\operatorname{span}(A_1,\dots,A_r)\subseteq\R^{m\times n}$ have dimension $s\le r$. Choose a basis $B_1,\dots,B_s$ of $W$ and write $A_k = \sum_{j=1}^s C_{kj} B_j$ ($C\in\R^{r\times s}$). Then $M:=C^T C\in\mathbb{S}_+^s$ admits a spectral factorization $M = Q^T Q$ with $Q\in\R^{s\times s}$. Letting $D_\ell := \sum_{j=1}^s Q_{\ell j} B_j$ ($1\le \ell\le s$), we obtain $P = \sum_{\ell=1}^s (x^T D_\ell y)^2$. If $M$ is singular of rank $s'<s$, discarding zero rows of $Q$ yields $s'$ linearly independent matrices $(D_1,\dots,D_{s'})\in U_{s'}$ with $\Phi_{s'}(D_1,\dots,D_{s'})=P$. Hence $P\in\bigcup_{s=0}^r\Phi_s(U_s)$.
+(a) Clearly $\Phi_s(U_s)\subseteq\Sigma_{m,n}^{(s)}\subseteq\Sigma_{m,n}^{(r)}$ for all $s\le r$. Conversely, let $P=\sum_{k=1}^r (x^T A_k y)^2\in\Sigma_{m,n}^{(r)}$, and let $W:=\operatorname{span}(A_1,\dots,A_r)\subseteq\R^{m\times n}$ have dimension $s\le r$. Choose a basis $B_1,\dots,B_s$ of $W$ and write $A_k = \sum_{j=1}^s C_{kj} B_j$ ($C\in\R^{r\times s}$). Because $A_1,\dots,A_r$ span the $s$-dimensional space $W$, the matrix $C$ has full column rank~$s$, so $M:=C^T C\in\mathbb{S}_{++}^s$ is strictly positive definite and admits an invertible square root $Q:=M^{1/2}\in\mathrm{GL}_s(\R)$ with $M=Q^T Q$. Letting $D_\ell := \sum_{j=1}^s Q_{\ell j} B_j$ ($1\le \ell\le s$), the $D_\ell$ are linearly independent (so $(D_1,\dots,D_s)\in U_s$) and satisfy $P = \sum_{\ell=1}^s (x^T D_\ell y)^2 = \Phi_s(D_1,\dots,D_s)$. Hence $P\in\bigcup_{s=0}^r\Phi_s(U_s)$.
 
 (b) Fix $A=(A_1,\dots,A_s)\in U_s$, and write $L_k(x,y):=x^T A_k y$. The differential of $\Phi_s$ at $A$ is
 \[
