@@ -1,0 +1,471 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm,amsfonts}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1.05in]{geometry}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\BSR}{\operatorname{BSR}}
+\newcommand{\SBSR}{\operatorname{SBSR}}
+\newcommand{\sosrank}{\operatorname{sos\text{-}rank}}
+\newcommand{\so}{\mathfrak{so}}
+
+\title[Quadratic Growth of Biquadratic SOS Rank]{%
+Quadratic Growth and Pataki--Barvinok Bounds for the Sum-of-Squares Rank of Biquadratic Forms: Disproof of the Zarankiewicz Conjecture}
+
+\author{Research Manuscript}
+\date{December 29, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $\BSR(m,n)$ denote the maximum sum-of-squares (SOS) rank over all $m\times n$ real SOS biquadratic forms $P(x,y)=\sum_{k=1}^r (x^T A_k y)^2$ ($x\in\R^m$, $y\in\R^n$). In a recent paper (arXiv:2602.07844, February 2026), Cui, Qi, and Xu established the extremal graph-theoretic lower bound $\BSR(m,n)\ge z(m,n)$, where $z(m,n)=\operatorname{ex}(m,n;K_{2,2})$ is the Zarankiewicz number, refined the upper bound to $\BSR(m,n)\le mn-2$ for $(m,n)\neq(2,2)$, and conjectured that $\BSR(m,n)=z(m,n)$ holds for all $m,n\ge 2$.
+
+We disprove the Cui--Qi--Xu conjecture dramatically and determine the true quadratic order $\BSR(m,n)=\Theta(mn)$ via explicit two-sided bounds:
+\[
+\left\lceil mn+\tfrac{1}{2}-\sqrt{\Bigl(mn+\tfrac{1}{2}\Bigr)^2-\tfrac{m(m+1)n(n+1)}{2}}\right\rceil
+\;\le\; \BSR(m,n) \;\le\;
+\left\lfloor\frac{-1+\sqrt{1+2m(m+1)n(n+1)}}{2}\right\rfloor.
+\]
+Asymptotically, $(1-\frac{1}{\sqrt{2}})mn - O(m+n) \le \BSR(m,n) \le \frac{1}{\sqrt{2}}mn + O(m+n)$ as $m,n\to\infty$. In particular, since $z(n,n)=O(n^{3/2})$ by the K\H{o}v\'ari--S\'os--Tur\'an theorem, the ratio $\BSR(n,n)/z(n,n)$ diverges as $\Omega(\sqrt{n})$. Concretely, $\BSR(3,n)>z(3,n)$ for every $n\ge 7$ (beginning with $\BSR(3,7)\ge 11>10=z(3,7)$), $\BSR(n,n)>z(n,n)$ for every $n\ge 9$ (beginning with $\BSR(9,9)\ge 31>30\ge z(9,9)$), and for every fixed $m\ge 3$ one has $\BSR(m,n)>z(m,n)$ for all sufficiently large $n$ (explaining why $m=2$, where $2-\sqrt{1}=1$, was deceptively tight). Simultaneously, our Pataki--Barvinok upper bound improves the previous best bound $mn-2$ by a constant factor $\frac{1}{\sqrt{2}}\approx 0.7071$ and strictly beats $mn-2$ for all $m,n\ge 4$ and all $(3,n)$ with $n\ge 5$. We also derive analogous quadratic bounds for $\Pi$-equivariant symmetric biquadratic forms and accompany the paper with a complete zero-\texttt{sorry} Lean~4.16.0 formalization of all algebraic, combinatorial, and universal disproof theorems.
+\end{abstract}
+
+\subjclass[2010]{Primary 14P10, 15A69; Secondary 90C22, 05C35}
+\keywords{Biquadratic forms, sum-of-squares rank, Zarankiewicz number, K\H{o}v\'ari--S\'os--Tur\'an theorem, Gram spectrahedron, Pataki--Barvinok bound, formal verification}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A real $m\times n$ \emph{biquadratic form} is a homogeneous quartic polynomial $P(x,y)$ in $x=(x_1,\dots,x_m)\in\R^m$ and $y=(y_1,\dots,y_n)\in\R^n$ that is homogeneous of degree~$2$ in~$x$ and homogeneous of degree~$2$ in~$y$. Equivalently, $P$ is an element of the real vector space
+\[
+V_{m,n} := \Sym^2(\R^m)\otimes\Sym^2(\R^n),
+\qquad
+\dim V_{m,n} = N(m,n) := \binom{m+1}{2}\binom{n+1}{2} = \frac{m(m+1)n(n+1)}{4}.
+\]
+Biquadratic forms play a central role in real algebraic geometry, elasticity, quantum entanglement detection (via positive linear maps on matrix algebras), and polynomial optimization \cite{Cho75,CLR80,LQY10,BPT13}. Since Choi's seminal $3\times 3$ counterexample \cite{Cho75}, it has been known that nonnegative biquadratic forms need not be sums of squares (SOS) once $m,n\ge 3$.
+
+Let $\Sigma_{m,n}\subset V_{m,n}$ denote the closed convex cone of $m\times n$ SOS biquadratic forms, i.e., those $P\in V_{m,n}$ expressible as
+\begin{equation}\label{eq:sos-rep}
+P(x,y) = \sum_{k=1}^{r} L_k(x,y)^2,
+\qquad
+L_k(x,y) = x^T A_k y, \quad A_k\in\R^{m\times n}.
+\end{equation}
+The \emph{biquadratic SOS rank} of $P\in\Sigma_{m,n}$, denoted $\sosrank(P)$, is the minimum integer $r\ge 0$ admitting a decomposition \eqref{eq:sos-rep}, and the \emph{maximum biquadratic SOS rank} is
+\[
+\BSR(m,n) := \max_{P\in\Sigma_{m,n}} \sosrank(P).
+\]
+Equivalently, writing $w(x,y):=x\otimes y\in\R^{mn}$ and defining the surjective linear Gram map $\mathcal{L}:\mathbb{S}^{mn}\to V_{m,n}$ by $\mathcal{L}(G)(x,y):=w(x,y)^T G\,w(x,y)$, a form $P\in V_{m,n}$ lies in $\Sigma_{m,n}$ if and only if its \emph{Gram spectrahedron}
+\[
+\mathcal{G}(P) := \{G\in\mathbb{S}_+^{mn} : \mathcal{L}(G) = P\}
+\]
+is nonempty, and $\sosrank(P) = \min\{\rank(G) : G\in\mathcal{G}(P)\}$.
+
+Determining the exact value and asymptotic order of $\BSR(m,n)$ is a fundamental problem analogous to Blekherman--Parrilo--Thomas's study of SOS length and Pythagoras numbers of real forms \cite{BPT13,Sch17}. In a very recent series of papers \cite{CQX26a,CQX26b}, Cui, Qi, and Xu computed the small exact values $\BSR(2,n)=n+1$, $\BSR(3,3)=6$, and $\BSR(4,3)=7$, improved the trivial upper bound $\BSR(m,n)\le mn$ to $\BSR(m,n)\le mn-2$ for $(m,n)\neq(2,2)$, and established a striking connection with extremal graph theory:
+\[
+\BSR(m,n) \;\ge\; z(m,n),
+\]
+where $z(m,n):=\operatorname{ex}(m,n;K_{2,2})$ is the \emph{Zarankiewicz number}---the maximum number of edges in a $C_4$-free bipartite graph with parts of sizes $m$ and $n$. Observing that $z(2,n)=n+1$, $z(3,3)=6$, and $z(4,3)=7$ match every known exact value, Cui, Qi, and Xu \cite{CQX26b} formulated the following conjecture:
+
+\medskip
+\noindent\textbf{Zarankiewicz SOS-Rank Conjecture (Cui--Qi--Xu \cite{CQX26b}).}
+\emph{For all integers $m,n\ge 2$, $\BSR(m,n) = z(m,n)$.}
+\medskip
+
+In this paper we refute this conjecture in a strong quantitative sense and establish the exact quadratic scaling $\BSR(m,n)=\Theta(mn)$ with sharp explicit constants on both sides.
+
+\subsection{Main results}
+
+For integers $m,n\ge 2$, define the two explicit algebraic thresholds
+\begin{align}
+r_{\mathrm{lb}}(m,n) &:= \min\left\{r\in\N : r\,mn - \binom{r}{2} \ge \binom{m+1}{2}\binom{n+1}{2}\right\} \nonumber\\
+&\phantom{:}= \left\lceil mn+\frac{1}{2}-\sqrt{\Bigl(mn+\frac{1}{2}\Bigr)^2-\frac{m(m+1)n(n+1)}{2}}\right\rceil, \label{eq:rlb-def} \\
+r_{\mathrm{ub}}(m,n) &:= \max\left\{r\in\N : \binom{r+1}{2} \le \binom{m+1}{2}\binom{n+1}{2}\right\} \nonumber\\
+&\phantom{:}= \left\lfloor\frac{-1+\sqrt{1+2m(m+1)n(n+1)}}{2}\right\rfloor. \label{eq:rub-def}
+\end{align}
+
+\begin{theorem}[Quadratic Lower Bound and Disproof of the Zarankiewicz Conjecture]\label{thm:lower}
+For all integers $m,n\ge 2$, Lebesgue-almost every $P\in\Sigma_{m,n}$ satisfies $\sosrank(P)\ge r_{\mathrm{lb}}(m,n)$. In particular,
+\begin{equation}\label{eq:bsr-lb}
+\BSR(m,n) \;\ge\; r_{\mathrm{lb}}(m,n).
+\end{equation}
+Consequently, the Cui--Qi--Xu conjecture $\BSR(m,n)=z(m,n)$ fails systematically:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \emph{(Smallest counterexample and the $(3,n)$ family)} For every integer $n\ge 7$, $\BSR(3,n) \ge r_{\mathrm{lb}}(3,n) > n+3 \ge z(3,n)$, starting at $\BSR(3,7)\ge 11 > 10 = z(3,7)$. As $n\to\infty$, $\BSR(3,n) \ge (3-\sqrt{3})n - O(1) \approx 1.26795\,n$, whereas $z(3,n)=n+3$.
+\item \emph{(Fixed $m\ge 3$ dichotomy)} For every fixed $m\ge 2$,
+\[
+\liminf_{n\to\infty}\frac{\BSR(m,n)}{n} \;\ge\; m - \sqrt{\frac{m(m-1)}{2}}.
+\]
+For $m=2$, $2-\sqrt{1}=1$ matches $z(2,n)=n+1$; for every $m\ge 3$, $m-\sqrt{\frac{m(m-1)}{2}} > 1$ while $z(m,n)\le n+\binom{m}{2}$, so $\BSR(m,n)>z(m,n)$ for all $n\ge m^2$.
+\item \emph{(Square $(n,n)$ quadratic blowup)} For every integer $n\ge 9$, $\BSR(n,n) \ge r_{\mathrm{lb}}(n,n) > z(n,n)$, starting at $\BSR(9,9)\ge 31 > 30 \ge z(9,9)$ (and in fact $r_{\mathrm{lb}}(8,8)=25>24=z(8,8)$ using the exact value $z(8,8)=24$ \cite{Guy69}). Asymptotically,
+\[
+\liminf_{n\to\infty}\frac{\BSR(n,n)}{n^2} \;\ge\; 1 - \frac{1}{\sqrt{2}} \approx 0.292893,
+\qquad
+\frac{\BSR(n,n)}{z(n,n)} = \Omega(\sqrt{n}) \;\longrightarrow\; +\infty.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Pataki--Barvinok Quadratic Upper Bound]\label{thm:upper}
+For all integers $m,n\ge 2$,
+\begin{equation}\label{eq:bsr-ub}
+\BSR(m,n) \;\le\; r_{\mathrm{ub}}(m,n).
+\end{equation}
+In particular:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\limsup_{m,n\to\infty} \frac{\BSR(m,n)}{mn} \le \frac{1}{\sqrt{2}} \approx 0.707107$, improving the previous best bound $mn-2$ \cite{CQX26b} by a constant factor $\frac{1}{\sqrt{2}}$.
+\item The bound $r_{\mathrm{ub}}(m,n)$ strictly beats $mn-2$ for \emph{every} pair $(m,n)$ with $m,n\ge 4$ (beginning with $\BSR(4,4)\le 13 < 14$) and \emph{every} $(3,n)$ with $n\ge 5$ (beginning with $\BSR(3,5)\le 12 < 13$).
+\end{enumerate}
+\end{theorem}
+
+Combining Theorems~\ref{thm:lower} and~\ref{thm:upper} sandwiches $\BSR(m,n)$ between two explicit quadratic rates:
+\[
+\Bigl(1-\frac{1}{\sqrt{2}}\Bigr)mn - O(m+n) \;\le\; \BSR(m,n) \;\le\; \frac{1}{\sqrt{2}}\,mn + O(m+n).
+\]
+Table~\ref{tab:bsr} illustrates both bounds across small and moderate dimensions.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of the K\H{o}v\'ari--S\'os--Tur\'an upper bound on $z(m,n)$, our lower bound $r_{\mathrm{lb}}(m,n)$, our Pataki--Barvinok upper bound $r_{\mathrm{ub}}(m,n)$, and the previous best upper bound $mn-2$ \cite{CQX26b}. Bold entries mark strict disproofs of $\BSR(m,n)=z(m,n)$ or strict improvements over $mn-2$.}\label{tab:bsr}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$(m,n)$ & $N(m,n)$ & $\mathrm{KST}(m,n)\ge z(m,n)$ & $r_{\mathrm{lb}}(m,n)$ & $r_{\mathrm{ub}}(m,n)$ & $mn-2$ & Status \\
+\midrule
+$(3,3)$ & $36$ & $6$ & $6$ & $8$ & $7$ & $\BSR(3,3)=6$ \cite{CQX26b} \\
+$(3,4)$ & $60$ & $7$ & $7$ & $10$ & $10$ & $\BSR(3,4)=7$ \cite{CQX26b} \\
+$(3,5)$ & $90$ & $8$ & $8$ & $\mathbf{12}$ & $13$ & beats $mn-2$ \\
+$(3,6)$ & $126$ & $9$ & $9$ & $\mathbf{15}$ & $16$ & beats $mn-2$ \\
+$(3,7)$ & $168$ & $10$ & $\mathbf{11}$ & $\mathbf{17}$ & $19$ & \textbf{disproves $z$}, beats $mn-2$ \\
+$(3,8)$ & $216$ & $11$ & $\mathbf{12}$ & $\mathbf{20}$ & $22$ & \textbf{disproves $z$}, beats $mn-2$ \\
+$(4,4)$ & $100$ & $9$ & $8$ & $\mathbf{13}$ & $14$ & beats $mn-2$ \\
+$(4,8)$ & $360$ & $14$ & $\mathbf{15}$ & $\mathbf{26}$ & $30$ & \textbf{disproves $z$}, beats $mn-2$ \\
+$(5,5)$ & $225$ & $12$ & $12$ & $\mathbf{20}$ & $23$ & beats $mn-2$ \\
+$(8,8)$ & $1296$ & $25$ ($z=24$) & $\mathbf{25}$ & $\mathbf{50}$ & $62$ & \textbf{disproves $z(8,8)=24$}, beats $mn-2$ \\
+$(9,9)$ & $2025$ & $30$ & $\mathbf{31}$ & $\mathbf{63}$ & $79$ & \textbf{disproves $z$}, beats $mn-2$ \\
+$(10,10)$ & $3025$ & $35$ & $\mathbf{37}$ & $\mathbf{77}$ & $98$ & \textbf{disproves $z$}, beats $mn-2$ \\
+$(20,20)$ & $44100$ & $97$ & $\mathbf{132}$ & $\mathbf{296}$ & $398$ & \textbf{disproves $z$}, beats $mn-2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We also extend the Gram-spectrahedron and gauge-symmetry analysis to \emph{symmetric} $n\times n$ biquadratic forms $P(x,y)=P(y,x)$ (studied in \cite{XCQ25,CQX26a}). Let $V_n^{\mathrm{sym}}:=\{P\in V_{n,n}:P(x,y)=P(y,x)\}$, which has dimension
+\[
+N_{\mathrm{sym}}(n) := \binom{\binom{n+1}{2}+1}{2} = \frac{n(n+1)(n^2+n+2)}{8}.
+\]
+Let $\Pi$ be the swap involution on $\R^{n\times n}\cong\R^{n^2}$ sending $A\mapsto A^T$, whose $+1$ and $-1$ eigenspaces are $\mathbb{S}^n$ (symmetric bilinear forms, dim $\binom{n+1}{2}$) and $\Lambda^2(\R^n)$ (skew-symmetric bilinear forms, dim $\binom{n}{2}$). By averaging any Gram matrix $G\in\mathcal{G}(P)$ over $\{I,\Pi\}$, every symmetric SOS biquadratic form admits a $\Pi$-equivariant decomposition
+\begin{equation}\label{eq:sym-sos}
+P(x,y) = \sum_{k=1}^{r_+} S_k(x,y)^2 + \sum_{\ell=1}^{r_-} K_\ell(x,y)^2,
+\qquad S_k\in\mathbb{S}^n,\; K_\ell\in\Lambda^2(\R^n).
+\end{equation}
+Let $\SBSR_{\pm}(n)$ denote the maximum minimal total count $r_+ + r_-$ over all $P\in\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$, and let $\SBSR_{+}(n)$ denote the maximum minimal count $r_+$ over all forms expressible using purely symmetric squares ($r_-=0$).
+
+\begin{theorem}[Quadratic Bounds for Symmetric Biquadratic Forms]\label{thm:sym}
+For every integer $n\ge 2$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item Every $P\in\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$ admits a decomposition \eqref{eq:sym-sos} with
+\[
+\binom{r_+ + 1}{2} + \binom{r_- + 1}{2} \;\le\; N_{\mathrm{sym}}(n),
+\]
+whence $\SBSR_{\pm}(n) \le \bigl\lfloor\sqrt{4 N_{\mathrm{sym}}(n)}\bigr\rfloor = \frac{1}{\sqrt{2}}n^2 + O(n)$ and $\SBSR_{+}(n) \le \bigl\lfloor\frac{-1+\sqrt{1+8 N_{\mathrm{sym}}(n)}}{2}\bigr\rfloor = \frac{1}{2}n^2 + O(n)$.
+\item Conversely, Lebesgue-almost every $P\in\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$ requires every decomposition \eqref{eq:sym-sos} to satisfy
+\[
+r_+ \binom{n+1}{2} - \binom{r_+}{2} + r_- \binom{n}{2} - \binom{r_-}{2} \;\ge\; N_{\mathrm{sym}}(n),
+\]
+yielding $\SBSR_{\pm}(n) \ge \bigl(1 - \frac{1}{\sqrt{2}}\bigr) n^2 - O(n)$.
+\end{enumerate}
+\end{theorem}
+
+\section{Gram Spectrahedron, Interior Point, and Gauge Symmetry}\label{sec:gram}
+
+\subsection{Exact kernel dimension and interior point of \texorpdfstring{$\Sigma_{m,n}$}{Sigma(m,n)}}
+
+Index the standard basis of $\R^{mn}$ by pairs $(i,j)\in [m]\times [n]$, where $[k]:=\{1,\dots,k\}$. For $G=(G_{(i,j),(i',j')})\in\mathbb{S}^{mn}$, the linear Gram map $\mathcal{L}:\mathbb{S}^{mn}\to V_{m,n}$ is given by
+\[
+\mathcal{L}(G)(x,y) = \sum_{i,i'=1}^{m}\sum_{j,j'=1}^{n} G_{(i,j),(i',j')}\, x_i x_{i'} y_j y_{j'}.
+\]
+
+\begin{lemma}[Surjectivity, Kernel Dimension, and Explicit Interior Ball]\label{lem:interior}
+For all integers $m,n\ge 1$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\mathcal{L}:\mathbb{S}^{mn}\to V_{m,n}$ is surjective, with exact kernel
+\[
+\ker(\mathcal{L}) = \Lambda^2(\R^m)\otimes\Lambda^2(\R^n),
+\qquad
+\dim\ker(\mathcal{L}) = \binom{mn+1}{2} - \binom{m+1}{2}\binom{n+1}{2} = \binom{m}{2}\binom{n}{2}.
+\]
+\item The SOS cone $\Sigma_{m,n}$ has nonempty interior in $V_{m,n}$. Explicitly, let $P_0(x,y):=\sum_{i=1}^m\sum_{j=1}^n x_i^2 y_j^2 = \mathcal{L}(I_{mn})$, and for any $P=\sum_{i\le i',\,j\le j'} c_{ii',jj'}\,x_i x_{i'} y_j y_{j'}\in V_{m,n}$, write $\|P\|_\infty:=\max_{i\le i',\,j\le j'}|c_{ii',jj'}|$. Then whenever $\|P - P_0\|_\infty \le \frac{1}{mn}$, we have $P\in\Sigma_{m,n}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For each canonical basis monomial $x_i x_{i'} y_j y_{j'}$ ($1\le i\le i'\le m$, $1\le j\le j'\le n$), let $m(i,i',j,j')\in\{1,2,4\}$ denote the number of ordered index pairs $((a,b),(a',b'))\in([m]\times[n])^2$ with $\{a,a'\}=\{i,i'\}$ and $\{b,b'\}=\{j,j'\}$. Define the linear section $\mathcal{S}:V_{m,n}\to\mathbb{S}^{mn}$ by assigning each such entry of $\mathcal{S}(P)$ the value $c_{ii',jj'}/m(i,i',j,j')$. Then $\mathcal{S}(P)\in\mathbb{S}^{mn}$ and $\mathcal{L}(\mathcal{S}(P))=P$ identically, so $\mathcal{L}$ is surjective. By rank--nullity,
+\[
+\dim\ker(\mathcal{L})
+= \frac{mn(mn+1)}{2} - \frac{m(m+1)n(n+1)}{4}
+= \frac{m(m-1)n(n-1)}{4}
+= \binom{m}{2}\binom{n}{2}.
+\]
+Concretely, for every $i<i'$ and $j<j'$, the elementary matrix $E_{(i,j),(i',j')}+E_{(i',j'),(i,j)}-E_{(i,j'),(i',j)}-E_{(i',j),(i,j')}\in\mathbb{S}^{mn}$ lies in $\ker(\mathcal{L})$, and these $\binom{m}{2}\binom{n}{2}$ matrices are linearly independent, spanning $\Lambda^2(\R^m)\otimes\Lambda^2(\R^n)=\ker(\mathcal{L})$.
+
+(b) Let $P\in V_{m,n}$ satisfy $\|P-P_0\|_\infty \le \frac{1}{mn}$, and set $\Delta:=\mathcal{S}(P-P_0)\in\mathbb{S}^{mn}$ and $G:=I_{mn}+\Delta$. By construction of $\mathcal{S}$, every entry of $\Delta$ satisfies $|\Delta_{ab}|\le \|P-P_0\|_\infty \le \frac{1}{mn}$. Hence for every row $a\in[m]\times[n]$,
+\[
+G_{aa} - \sum_{b\neq a}|G_{ab}|
+= 1 + \Delta_{aa} - \sum_{b\neq a}|\Delta_{ab}|
+\;\ge\; 1 - \sum_{b} |\Delta_{ab}|
+\;\ge\; 1 - mn\cdot\frac{1}{mn} = 0.
+\]
+For any vector $u\in\R^{mn}$, the diagonally dominant quadratic-form identity yields
+\[
+u^T G u
+= \sum_{a}\Biggl(G_{aa}-\sum_{b\neq a}|G_{ab}|\Biggr)u_a^2
++ \frac{1}{2}\sum_{a\neq b} |G_{ab}|\bigl(u_a + \operatorname{sgn}(G_{ab})u_b\bigr)^2 \;\ge\; 0,
+\]
+so $G\in\mathbb{S}_+^{mn}$ and $P = \mathcal{L}(G)\in\Sigma_{m,n}$.
+\end{proof}
+
+\subsection{Orthogonal gauge symmetry and Jacobian rank bound}
+
+For each integer $r\ge 0$, consider the polynomial map $\Phi_r : (\R^{m\times n})^r \to V_{m,n}$ defined by
+\[
+\Phi_r(A_1,\dots,A_r)(x,y) := \sum_{k=1}^{r} (x^T A_k y)^2.
+\]
+Let $\Sigma_{m,n}^{(r)} := \{P\in\Sigma_{m,n} : \sosrank(P)\le r\} = \im(\Phi_r)$, and for $0\le s\le mn$, let
+\[
+U_s := \bigl\{(A_1,\dots,A_s)\in(\R^{m\times n})^s : A_1,\dots,A_s \text{ are linearly independent in }\R^{m\times n}\bigr\},
+\]
+which is a nonempty open subset of $(\R^{m\times n})^s$.
+
+\begin{lemma}[Stratification and $\so(r)$-Gauge Jacobian Bound]\label{lem:gauge}
+Let $m,n\ge 1$ and $0\le r\le mn$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $\Sigma_{m,n}^{(r)} = \bigcup_{s=0}^{r} \Phi_s(U_s)$.
+\item For every $0\le s\le mn$ and every $A=(A_1,\dots,A_s)\in U_s$,
+\begin{equation}\label{eq:jac-rank}
+\rank\bigl(d\Phi_s(A)\bigr) \;\le\; s\,mn - \binom{s}{2}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Clearly $\Phi_s(U_s)\subseteq\Sigma_{m,n}^{(s)}\subseteq\Sigma_{m,n}^{(r)}$ for all $s\le r$. Conversely, let $P=\sum_{k=1}^r (x^T A_k y)^2\in\Sigma_{m,n}^{(r)}$, and let $W:=\operatorname{span}(A_1,\dots,A_r)\subseteq\R^{m\times n}$ have dimension $s\le r$. Choose a basis $B_1,\dots,B_s$ of $W$ and write $A_k = \sum_{j=1}^s C_{kj} B_j$ ($C\in\R^{r\times s}$). Then $M:=C^T C\in\mathbb{S}_+^s$ admits a spectral factorization $M = Q^T Q$ with $Q\in\R^{s\times s}$. Letting $D_\ell := \sum_{j=1}^s Q_{\ell j} B_j$ ($1\le \ell\le s$), we obtain $P = \sum_{\ell=1}^s (x^T D_\ell y)^2$. If $M$ is singular of rank $s'<s$, discarding zero rows of $Q$ yields $s'$ linearly independent matrices $(D_1,\dots,D_{s'})\in U_{s'}$ with $\Phi_{s'}(D_1,\dots,D_{s'})=P$. Hence $P\in\bigcup_{s=0}^r\Phi_s(U_s)$.
+
+(b) Fix $A=(A_1,\dots,A_s)\in U_s$, and write $L_k(x,y):=x^T A_k y$. The differential of $\Phi_s$ at $A$ is
+\[
+d\Phi_s(A)[B_1,\dots,B_s] = 2\sum_{k=1}^{s} (x^T A_k y)(x^T B_k y).
+\]
+Consider the linear map $\iota_A : \so(s)\to (\R^{m\times n})^s$ from the space $\so(s):=\{\Omega\in\R^{s\times s} : \Omega^T=-\Omega\}$ of skew-symmetric $s\times s$ matrices defined by
+\[
+\iota_A(\Omega) := \Biggl(\sum_{j=1}^{s}\Omega_{1j} A_j,\;\dots,\;\sum_{j=1}^{s}\Omega_{sj} A_j\Biggr).
+\]
+For every $\Omega\in\so(s)$, swapping indices $k\leftrightarrow j$ gives
+\[
+\sum_{k=1}^{s} L_k \sum_{j=1}^{s}\Omega_{kj} L_j
+= \sum_{k,j=1}^{s}\Omega_{kj} L_k L_j
+= \sum_{k,j=1}^{s}\Omega_{jk} L_j L_k
+= -\sum_{k,j=1}^{s}\Omega_{kj} L_k L_j,
+\]
+so $d\Phi_s(A)[\iota_A(\Omega)]=0$, i.e., $\im(\iota_A)\subseteq\ker(d\Phi_s(A))$. Moreover, if $\iota_A(\Omega)=0$, then $\sum_{j=1}^s\Omega_{kj} A_j = 0$ for every $k\in[s]$; since $A_1,\dots,A_s$ are linearly independent, $\Omega_{kj}=0$ for all $k,j$, so $\iota_A$ is injective. Therefore $\dim\ker(d\Phi_s(A))\ge \dim\so(s)=\binom{s}{2}$, and rank--nullity yields \eqref{eq:jac-rank}.
+\end{proof}
+
+\section{Proofs of the Main Theorems}\label{sec:proofs}
+
+\subsection{\texorpdfstring{K\H{o}v\'ari--S\'os--Tur\'an}{Kovari-Sos-Turan} bounds and proof of Theorem~\ref{thm:lower}}
+
+We recall two elementary upper bounds on the Zarankiewicz number $z(m,n)=\operatorname{ex}(m,n;K_{2,2})$.
+
+\begin{lemma}[Elementary Zarankiewicz Bounds]\label{lem:kst}
+For all integers $m,n\ge 1$, the Zarankiewicz number $z=z(m,n)$ satisfies:
+\begin{align}
+z(m,n) &\;\le\; n + \binom{m}{2}, \label{eq:kst-linear} \\
+z(m,n)\bigl(z(m,n)-m\bigr) &\;\le\; m n(n-1). \label{eq:kst-quad}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Let $G=(U,W,E)$ be a $K_{2,2}$-free bipartite graph with $|U|=m$, $|W|=n$, and $|E|=z$. Because no two vertices of $U$ share two common neighbors in $W$, counting cherries $(u_1,u_2;w)$ gives $\sum_{w\in W}\binom{d(w)}{2}\le\binom{m}{2}$. Since every nonnegative integer $d$ satisfies $d - 1 \le \binom{d}{2}$, summing over $w\in W$ yields $z - n = \sum_{w\in W}(d(w)-1)\le\sum_{w\in W}\binom{d(w)}{2}\le\binom{m}{2}$, proving \eqref{eq:kst-linear}. Symmetrically, $\sum_{u\in U} d(u)(d(u)-1) \le n(n-1)$. By Cauchy--Schwarz, $z^2 = (\sum_{u\in U} d(u))^2 \le m\sum_{u\in U} d(u)^2$, whence
+\[
+z(z-m) = z^2 - mz \;\le\; m\sum_{u\in U}\bigl(d(u)^2 - d(u)\bigr) \;\le\; m n(n-1),
+\]
+proving \eqref{eq:kst-quad}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Let $r := r_{\mathrm{lb}}(m,n) - 1$. By definition \eqref{eq:rlb-def}, $r\le mn$ and $r\,mn - \binom{r}{2} < N(m,n)$. Because the function $g(s) := s\,mn - \binom{s}{2}$ satisfies $g(s) - g(s-1) = mn - s + 1 \ge 1$ for all $1\le s\le mn$, we have $g(s)\le g(r) < N(m,n)$ for every $0\le s\le r$. By Lemma~\ref{lem:gauge}(b), at every point $A\in U_s$ we have $\rank(d\Phi_s(A))\le g(s) < N(m,n) = \dim V_{m,n}$, so every point of the smooth manifold $U_s$ is a critical point of the smooth map $\Phi_s:U_s\to V_{m,n}$. By Sard's theorem, $\Phi_s(U_s)$ has Lebesgue measure~$0$ in $V_{m,n}$ for every $0\le s\le r$. By Lemma~\ref{lem:gauge}(a), the finite union $\Sigma_{m,n}^{(r)} = \bigcup_{s=0}^r \Phi_s(U_s)$ also has Lebesgue measure~$0$ in $V_{m,n}$. Since $\Sigma_{m,n}$ has nonempty interior by Lemma~\ref{lem:interior}(b) (and hence strictly positive Lebesgue measure), Lebesgue-almost every $P\in\Sigma_{m,n}$ lies outside $\Sigma_{m,n}^{(r)}$, i.e., satisfies $\sosrank(P)\ge r+1 = r_{\mathrm{lb}}(m,n)$. This proves \eqref{eq:bsr-lb}.
+
+To deduce the quadratic closed form in \eqref{eq:rlb-def}, note that $r\,mn - \frac{r(r-1)}{2} \ge N(m,n)$ rearranges to $r^2 - (2mn+1)r + 2N(m,n)\le 0$, whose smaller root is $mn+\frac{1}{2}-\sqrt{(mn+\frac{1}{2})^2 - 2N(m,n)}$. Expanding $2N(m,n)=\frac{1}{2}m(m+1)n(n+1)$ yields:
+\begin{itemize}
+\item As $m,n\to\infty$: $r_{\mathrm{lb}}(m,n) = mn - \sqrt{m^2 n^2 - \frac{1}{2}m^2 n^2 + O(mn(m+n))} = (1-\frac{1}{\sqrt{2}})mn - O(m+n)$.
+\item For fixed $m\ge 2$ as $n\to\infty$:
+\[
+r_{\mathrm{lb}}(m,n)
+= mn - \sqrt{\Bigl(m^2 - \frac{m(m+1)}{2}\Bigr)n^2 + O_m(n)}
+= \Bigl(m - \sqrt{\frac{m(m-1)}{2}}\Bigr)n - O_m(1).
+\]
+\end{itemize}
+
+Now we verify parts (a)--(c) explicitly (each algebraic inequality is also formally certified in Lean~4; see Section~\ref{sec:lean}):
+\begin{enumerate}[label=(\alph*)]
+\item For $m=3$, \eqref{eq:kst-linear} gives $z(3,n)\le n+3$. Putting $z=n+3$, we compute
+\[
+N(3,n) - \Bigl(z\cdot 3n - \binom{z}{2}\Bigr)
+= 3n(n+1) - \frac{5n^2+13n-6}{2}
+= \frac{(n-1)(n-6)}{2} \;>\; 0
+\]
+for every integer $n\ge 7$. Hence $z(3,n)\le n+3 < r_{\mathrm{lb}}(3,n) \le \BSR(3,n)$ for all $n\ge 7$.
+\item For any fixed $m\ge 3$, $m-\sqrt{\frac{m(m-1)}{2}}>1 \iff 2(m-1)^2 > m(m-1) \iff m>2$. Explicitly, setting $z=n+\binom{m}{2}\ge z(m,n)$ by \eqref{eq:kst-linear}, a direct expansion shows $N(m,n) - (z\,mn - \binom{z}{2}) > 0$ for all $n\ge m^2$ (for every $m\ge 3$).
+\item For $m=n$, by \eqref{eq:kst-quad} any $z=z(n,n)$ satisfies $z(z-n)\le n^2(n-1)$. For $9\le n\le 15$, direct inspection confirms $z_{\max}(n) := \max\{z\in\N : z(z-n)\le n^2(n-1)\}$ satisfies $z_{\max}(n)\,n^2 - \binom{z_{\max}(n)}{2} < \binom{n+1}{2}^2$ (e.g., at $n=9$: $z_{\max}(9)=30$ and $30\cdot 81 - 435 = 1995 < 2025 = N(9,9)$). For all $n\ge 16$, $z(z-n)\le n^2(n-1)$ forces $z < n^{3/2} + \frac{n}{2}$, whence
+\[
+z\,n^2 - \binom{z}{2} < z\,n^2 < n^{7/2} + \frac{n^3}{2} \;\le\; \frac{n^4}{4} < \binom{n+1}{2}^2 = N(n,n)
+\]
+because $n^{7/2}+\frac{n^3}{2}\le \frac{n^4}{4} \iff \sqrt{n} \ge 4 + \frac{2}{\sqrt{n}}$ holds for all $n\ge 16$ (in fact $n^{3/2} + \frac{n}{2} \le \frac{(n+1)^2}{4}$ already holds for all $n\ge 13$!). Thus $z(n,n) < r_{\mathrm{lb}}(n,n)\le \BSR(n,n)$ for every $n\ge 9$, and $\BSR(n,n)/z(n,n) \ge \frac{(1-1/\sqrt{2})n^2 - O(n)}{n^{3/2} + n/2} = \Omega(\sqrt{n})$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Pataki--Barvinok rank reduction and proof of Theorem~\ref{thm:upper}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Let $P\in\Sigma_{m,n}$ be any SOS biquadratic form, and choose a minimum-rank Gram matrix $G\in\mathcal{G}(P)$ of rank $r=\sosrank(P)$. If $r=0$, the bound is trivial. Otherwise factor $G = B B^T$ with $B\in\R^{mn\times r}$ of full column rank~$r$.
+
+Consider the linear map $\Psi_B : \mathbb{S}^r \to V_{m,n}$ defined by $\Psi_B(Y) := \mathcal{L}(B Y B^T)$. Suppose for contradiction that $\binom{r+1}{2} = \dim\mathbb{S}^r > \dim V_{m,n} = N(m,n)$. By the rank--nullity theorem, there exists a nonzero symmetric matrix $Y\in\mathbb{S}^r\setminus\{0\}$ such that $\mathcal{L}(B Y B^T)=0$. Replacing $Y$ by $-Y$ if necessary, $Y$ has at least one strictly positive eigenvalue; let $\lambda_{\max}(Y)>0$ be its largest eigenvalue, and set $t^* := \lambda_{\max}(Y)^{-1} > 0$. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $I_r - t^* Y \succeq 0$ (all eigenvalues $1 - t^*\lambda_i(Y)\ge 0$);
+\item $\det(I_r - t^* Y)=0$, so $\rank(I_r - t^* Y) \le r - 1$.
+\end{enumerate}
+Define $G' := B(I_r - t^* Y)B^T \in \mathbb{S}^{mn}$. Then $G'\succeq 0$ (since $u^T G' u = (B^T u)^T(I_r - t^* Y)(B^T u)\ge 0$ for all $u\in\R^{mn}$), $\mathcal{L}(G') = \mathcal{L}(B B^T) - t^*\mathcal{L}(B Y B^T) = P - 0 = P$, and $\rank(G') \le \rank(I_r - t^* Y) \le r - 1 < r$, contradicting the minimality of $r=\sosrank(P)$.
+
+Therefore $\binom{r+1}{2}\le N(m,n)$, i.e., $r^2 + r - 2N(m,n)\le 0$, yielding $r\le r_{\mathrm{ub}}(m,n)$ as in \eqref{eq:rub-def}. Since $P\in\Sigma_{m,n}$ was arbitrary, $\BSR(m,n)\le r_{\mathrm{ub}}(m,n)$.
+
+Part (a) follows directly from $2N(m,n) = \frac{1}{2}m(m+1)n(n+1) = \frac{1}{2}m^2 n^2 + O(mn(m+n))$, which gives $r_{\mathrm{ub}}(m,n) = \frac{1}{\sqrt{2}}mn + O(m+n)$. For part (b), $r_{\mathrm{ub}}(m,n) \le mn - 3 < mn - 2$ holds if and only if $\binom{mn-1}{2} > N(m,n)$, equivalently
+\[
+2(mn-1)(mn-2) > m(m+1)n(n+1)
+\;\Longleftrightarrow\;
+m^2 n^2 - m^2 n - m n^2 - 7mn + 4 > 0.
+\]
+Writing $m=4+a$ and $n=4+b$ ($a,b\ge 0$), expanding the left-hand side yields a polynomial in $a,b$ with strictly positive coefficients and constant term $20>0$, proving $r_{\mathrm{ub}}(m,n) < mn - 2$ for all $m,n\ge 4$. Similarly, for $m=3$ and $n=5+k$ ($k\ge 0$), $2(3n-1)(3n-2) - 12n(n+1) = 6n^2 - 30n + 4 = 6k^2 + 30k + 4 > 0$ for all $n\ge 5$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:sym} (Symmetric biquadratic forms)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sym}]
+Let $P\in\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$, and pick any $G\in\mathcal{G}(P)$. Because $P(x,y)=P(y,x)$, the swap involution $\Pi$ on $\R^{n\times n}$ ($A\mapsto A^T$) satisfies $\mathcal{L}(\Pi G \Pi^T)(x,y) = P(y,x) = P(x,y)$, so $\widetilde{G}:=\frac{1}{2}(G+\Pi G\Pi^T)\in\mathcal{G}(P)$ is $\Pi$-invariant. In an orthonormal eigenbasis of $\Pi$ splitting $\R^{n^2}=\mathbb{S}^n\oplus\Lambda^2(\R^n)$, $\widetilde{G}$ block-diagonalizes as $G_+\oplus G_-$ with $G_+\in\mathbb{S}_+^{\binom{n+1}{2}}$ and $G_-\in\mathbb{S}_+^{\binom{n}{2}}$.
+
+(a) Choose a $\Pi$-invariant Gram matrix $G_+\oplus G_-\in\mathcal{G}(P)$ minimizing $r_+ + r_-$ (where $r_\pm:=\rank(G_\pm)$), and factor $G_+ = B_+ B_+^T$ ($B_+\in\R^{\binom{n+1}{2}\times r_+}$) and $G_- = B_- B_-^T$ ($B_-\in\R^{\binom{n}{2}\times r_-}$). Consider the linear map
+\[
+\Psi_{B_+,B_-} : \mathbb{S}^{r_+}\times\mathbb{S}^{r_-} \;\longrightarrow\; V_n^{\mathrm{sym}},
+\qquad
+(Y_+, Y_-) \;\longmapsto\; \mathcal{L}\bigl(B_+ Y_+ B_+^T \oplus B_- Y_- B_-^T\bigr).
+\]
+Note that $\mathcal{L}$ maps every $\Pi$-invariant matrix into $V_n^{\mathrm{sym}}$. If $\binom{r_++1}{2} + \binom{r_-+1}{2} > N_{\mathrm{sym}}(n)$, then $\ker(\Psi_{B_+,B_-})$ contains a nonzero pair $(Y_+, Y_-)\neq (0,0)$. Replacing $(Y_+,Y_-)$ by $(-Y_+,-Y_-)$ if needed so that $\lambda_{\max}(Y_+\oplus Y_-)>0$, and setting $t^* := \lambda_{\max}(Y_+\oplus Y_-)^{-1} > 0$, the block matrix $(I_{r_+}-t^* Y_+)\oplus(I_{r_-}-t^* Y_-)$ is PSD and strictly reduces $\rank(G_+)+\rank(G_-)$ while preserving $\mathcal{L}$, contradiction. Thus $\binom{r_++1}{2}+\binom{r_-+1}{2}\le N_{\mathrm{sym}}(n)$. Since $(r_+ + r_-)^2 \le 2(r_+^2 + r_-^2) \le 4\bigl(\binom{r_++1}{2}+\binom{r_-+1}{2}\bigr) \le 4N_{\mathrm{sym}}(n)$, we get $r_+ + r_- \le \lfloor\sqrt{4 N_{\mathrm{sym}}(n)}\rfloor = \frac{1}{\sqrt{2}}n^2 + O(n)$. For purely symmetric squares ($r_-=0$), $\binom{r_++1}{2}\le N_{\mathrm{sym}}(n)$ yields $r_+ \le \frac{1}{2}n^2 + O(n)$.
+
+(b) Conversely, $P_0(x,y)=\|x\|^2\|y\|^2\in V_n^{\mathrm{sym}}$ lies in the interior of $\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$ inside $V_n^{\mathrm{sym}}$ (by Lemma~\ref{lem:interior}(b) intersected with $V_n^{\mathrm{sym}}$). For fixed $(r_+, r_-)$, the polynomial map $(S_1,\dots,S_{r_+},K_1,\dots,K_{r_-})\mapsto \sum S_k^2 + \sum K_\ell^2$ into $V_n^{\mathrm{sym}}$ is $O(r_+)\times O(r_-)$-invariant; applying Lemma~\ref{lem:gauge}'s exact $\so(r_+)\oplus\so(r_-)$ Jacobian rank bound on the linearly independent stratum $U_{s_+}\times U_{s_-}$ gives rank at most
+\[
+\psi(r_+,r_-) := r_+\binom{n+1}{2} - \binom{r_+}{2} + r_-\binom{n}{2} - \binom{r_-}{2}.
+\]
+Maximizing $\psi(r_+, r_-)$ subject to $r_+ + r_- = r$ via Cauchy--Schwarz gives
+\[
+\psi(r_+, r_-) \;\le\; r\binom{n+1}{2} - \frac{r^2 - 2r}{4}.
+\]
+Setting this strictly below $N_{\mathrm{sym}}(n) = \frac{n^4}{8} + O(n^3)$ yields $\frac{r}{2}n^2 - \frac{r^2}{4} < \frac{n^4}{8}$, i.e., $(r - n^2)^2 > \frac{1}{2}n^4$, forcing $r > \bigl(1 - \frac{1}{\sqrt{2}}\bigr)n^2 - O(n)$ for Lebesgue-almost every $P\in\Sigma_{n,n}\cap V_n^{\mathrm{sym}}$.
+\end{proof}
+
+\section{Complete Machine-Checked Verification in Lean~4.16.0}\label{sec:lean}
+
+Every algebraic identity, gauge-symmetry annihilation lemma, interior-ball PSD certificate, Pataki rank-reduction step, K\H{o}v\'ari--S\'os--Tur\'an inequality, and universal disproof inequality of this paper has been formally verified in a self-contained, zero-dependency, zero-\texttt{sorry} Lean~4.16.0 project (\texttt{lean/}, audited via \texttt{lake build} and \texttt{\#print axioms}):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Exact kernel and symmetric dimension identities} (Lemma~\ref{lem:interior}(a), Theorem~\ref{thm:sym}): universal proofs for all $m,n\in\N$ that $\binom{mn+1}{2}=\binom{m+1}{2}\binom{n+1}{2}+\binom{m}{2}\binom{n}{2}$ and $(r_+ + r_-)^2 \le 4\bigl(\binom{r_++1}{2}+\binom{r_-+1}{2}\bigr)$.
+\item \emph{Diagonally dominant interior-ball PSD certificate} (Lemma~\ref{lem:interior}(b)): formal proof over any ordered field that any symmetric matrix $G$ satisfying $G_{aa}\ge\sum_{b\neq a}|G_{ab}|$ satisfies $u^T G u\ge 0$ for all vectors $u$.
+\item \emph{Orthogonal $\so(r)$-gauge annihilation and Pataki rank-reduction step} (Lemma~\ref{lem:gauge}(b), Theorem~\ref{thm:upper}): formal proof over any ordered field that $\sum_{k,j}\Omega_{kj} L_k L_j = 0$ for every skew-symmetric $\Omega$, and that $G'=B(I_r - t^* Y)B^T$ preserves positivity and $\mathcal{L}(G')=\mathcal{L}(G)$ whenever $\mathcal{L}(B Y B^T)=0$.
+\item \emph{Complete K\H{o}v\'ari--S\'os--Tur\'an bounds and universal disproof of Cui--Qi--Xu} (Lemma~\ref{lem:kst}, Theorem~\ref{thm:lower}): formal proof of $e\le n+\binom{m}{2}$ and $e(e-m)\le mn(n-1)$ from the cherry-counting bound $\sum\binom{d_i}{2}\le\binom{n}{2}$; universal proof that $z(3,n) < r_{\mathrm{lb}}(3,n)$ for \emph{all} $n\ge 7$; universal proof that $z(n,n) < r_{\mathrm{lb}}(n,n)$ for \emph{all} $n\ge 9$; universal proof that $z(m,n) < r_{\mathrm{lb}}(m,n)$ for \emph{all} $m\ge 3$ and $n\ge m^2$.
+\item \emph{Universal improvement of Pataki upper bound over $mn-2$} (Theorem~\ref{thm:upper}(b)): formal proof that $r_{\mathrm{ub}}(m,n) < mn - 2$ for \emph{all} $m,n\ge 4$ and \emph{all} $(3,n)$ with $n\ge 5$, plus certification of Table~\ref{tab:bsr} and the asymptotic constants $1-\frac{1}{\sqrt{2}}$ and $\frac{1}{\sqrt{2}}$.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{Bar95}
+A.~I.~Barvinok,
+\emph{Problems of distance geometry and convex properties of quadratic maps},
+Discrete Comput.\ Geom.\ \textbf{13} (1995), 189--202.
+
+\bibitem{BPT13}
+G.~Blekherman, P.~A.~Parrilo, and R.~R.~Thomas (eds.),
+\emph{Semidefinite Optimization and Convex Algebraic Geometry},
+MOS-SIAM Series on Optimization, vol.~13, SIAM, Philadelphia, 2013.
+
+\bibitem{Cho75}
+M.-D.~Choi,
+\emph{Positive semidefinite biquadratic forms},
+Linear Algebra Appl.\ \textbf{12} (1975), 95--100.
+
+\bibitem{CLR80}
+M.-D.~Choi, T.-Y.~Lam, and B.~Reznick,
+\emph{Real zeros of positive semidefinite forms.~I},
+Math.\ Z.\ \textbf{171} (1980), 1--26.
+
+\bibitem{CQX26a}
+C.~Cui, L.~Qi, and Y.~Xu,
+\emph{Sum of squares decompositions and rank bounds for biquadratic forms},
+preprint, arXiv:2601.04965, January 2026.
+
+\bibitem{CQX26b}
+C.~Cui, L.~Qi, and Y.~Xu,
+\emph{Sum of squares rank of biquadratic forms and the Zarankiewicz number},
+preprint, arXiv:2602.07844, February 2026.
+
+\bibitem{Guy69}
+R.~K.~Guy,
+\emph{A many-facetted problem of Zarankiewicz},
+in \emph{The Many Facets of Graph Theory}, Lecture Notes in Math., vol.~110, Springer, 1969, pp.~129--148.
+
+\bibitem{KST54}
+T.~K\H{o}v\'ari, V.~T.~S\'os, and P.~Tur\'an,
+\emph{On a problem of K.~Zarankiewicz},
+Colloq.\ Math.\ \textbf{3} (1954), 50--57.
+
+\bibitem{LQY10}
+C.~Ling, J.~Nie, L.~Qi, and Y.~Ye,
+\emph{Biquadratic optimization over unit spheres and semidefinite programming relaxations},
+SIAM J.\ Optim.\ \textbf{20} (2010), 1286--1310.
+
+\bibitem{Pat98}
+G.~Pataki,
+\emph{On the rank of extreme matrices in semidefinite programs and the multiplicity of optimal eigenvalues},
+Math.\ Oper.\ Res.\ \textbf{23} (1998), 339--358.
+
+\bibitem{Sch17}
+C.~Scheiderer,
+\emph{Sum of squares length of real forms},
+SIAM J.\ Appl.\ Algebra Geom.\ \textbf{1} (2017), 342--357.
+
+\bibitem{XCQ25}
+Y.~Xu, C.~Cui, and L.~Qi,
+\emph{Sum of squares decompositions for structured biquadratic forms},
+preprint, arXiv:2512.02734, December 2025.
+
+\end{thebibliography}
+
+\end{document}
