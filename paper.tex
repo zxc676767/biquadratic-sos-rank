@@ -85,11 +85,11 @@ Equivalently, writing $w(x,y):=x\otimes y\in\R^{mn}$ and defining the surjective
 \]
 is nonempty, and $\sosrank(P) = \min\{\rank(G) : G\in\mathcal{G}(P)\}$.
 
-Determining the exact value and asymptotic order of $\BSR(m,n)$ is a fundamental problem analogous to Blekherman--Parrilo--Thomas's study of SOS length and Pythagoras numbers of real forms \cite{BPT13,Sch17}. In a very recent series of papers \cite{CQX26a,CQX26b}, Cui, Qi, and Xu computed the small exact values $\BSR(2,n)=n+1$, $\BSR(3,3)=6$, and $\BSR(4,3)=7$, improved the trivial upper bound $\BSR(m,n)\le mn$ to $\BSR(m,n)\le mn-2$ for $(m,n)\neq(2,2)$, and established a striking connection with extremal graph theory:
+Determining the exact value and asymptotic order of $\BSR(m,n)$ is a fundamental problem analogous to Blekherman--Parrilo--Thomas's study of SOS length and Pythagoras numbers of real forms \cite{BPT13,Sch17}. In a very recent series of papers \cite{CQX26a,CQX26b,CQX26c}, Cui, Qi, and Xu computed the small exact values $\BSR(2,n)=n+1$, $\BSR(3,3)=6$, and $\BSR(4,3)=7$, improved the trivial upper bound $\BSR(m,n)\le mn$ to $\BSR(m,n)\le mn-2$ for $(m,n)\neq(2,2)$, and established a striking connection with extremal graph theory:
 \[
 \BSR(m,n) \;\ge\; z(m,n),
 \]
-where $z(m,n):=\operatorname{ex}(m,n;K_{2,2})$ is the \emph{Zarankiewicz number}---the maximum number of edges in a $C_4$-free bipartite graph with parts of sizes $m$ and $n$. Observing that $z(2,n)=n+1$, $z(3,3)=6$, and $z(4,3)=7$ match every known exact value, Cui, Qi, and Xu \cite{CQX26b} formulated the following conjecture:
+where $z(m,n):=\operatorname{ex}(m,n;K_{2,2})$ is the \emph{Zarankiewicz number}---the maximum number of edges in a $C_4$-free bipartite graph with parts of sizes $m$ and $n$ (further refined in \cite{CQX26c} via augmented Zarankiewicz constructions $z_A(m,n)\ge z(m,n)$). Observing that $z(2,n)=n+1$, $z(3,3)=6$, and $z(4,3)=7$ match every known exact value, Cui, Qi, and Xu \cite{CQX26b} formulated the following conjecture:
 
 \medskip
 \noindent\textbf{Zarankiewicz SOS-Rank Conjecture (Cui--Qi--Xu \cite{CQX26b}).}
@@ -338,11 +338,11 @@ N(3,n) - \Bigl(z\cdot 3n - \binom{z}{2}\Bigr)
 \]
 for every integer $n\ge 7$. Hence $z(3,n)\le n+3 < r_{\mathrm{lb}}(3,n) \le \BSR(3,n)$ for all $n\ge 7$.
 \item For any fixed $m\ge 3$, $m-\sqrt{\frac{m(m-1)}{2}}>1 \iff 2(m-1)^2 > m(m-1) \iff m>2$. Explicitly, setting $z=n+\binom{m}{2}\ge z(m,n)$ by \eqref{eq:kst-linear}, a direct expansion shows $N(m,n) - (z\,mn - \binom{z}{2}) > 0$ for all $n\ge m^2$ (for every $m\ge 3$).
-\item For $m=n$, by \eqref{eq:kst-quad} any $z=z(n,n)$ satisfies $z(z-n)\le n^2(n-1)$. For $9\le n\le 15$, direct inspection confirms $z_{\max}(n) := \max\{z\in\N : z(z-n)\le n^2(n-1)\}$ satisfies $z_{\max}(n)\,n^2 - \binom{z_{\max}(n)}{2} < \binom{n+1}{2}^2$ (e.g., at $n=9$: $z_{\max}(9)=30$ and $30\cdot 81 - 435 = 1995 < 2025 = N(9,9)$). For all $n\ge 16$, $z(z-n)\le n^2(n-1)$ forces $z < n^{3/2} + \frac{n}{2}$, whence
+\item For $m=n$, by \eqref{eq:kst-quad} any $z=z(n,n)$ satisfies $z(z-n)\le n^2(n-1)$. For $9\le n\le 15$, direct inspection confirms $z_{\max}(n) := \max\{z\in\N : z(z-n)\le n^2(n-1)\}$ satisfies $z_{\max}(n)\,n^2 - \binom{z_{\max}(n)}{2} < \binom{n+1}{2}^2$ (e.g., at $n=9$: $z_{\max}(9)=30$ and $30\cdot 81 - 435 = 1995 < 2025 = N(9,9)$). For all $n\ge 16$, $z(z-n)\le n^2(n-1)$ forces $(z-\frac{n}{2})^2 \le n^3 - \frac{3}{4}n^2 < n^3$, hence $z < n^{3/2} + \frac{n}{2}$. Because $4(n^{3/2}+\frac{n}{2}) < (n+1)^2 \iff n^{3/2}(\sqrt{n}-4) + 1 > 0$ holds for every $n\ge 16$, we have $z < \frac{(n+1)^2}{4}$, and therefore
 \[
-z\,n^2 - \binom{z}{2} < z\,n^2 < n^{7/2} + \frac{n^3}{2} \;\le\; \frac{n^4}{4} < \binom{n+1}{2}^2 = N(n,n)
+z\,n^2 - \binom{z}{2} < z\,n^2 < \frac{n^2(n+1)^2}{4} = \binom{n+1}{2}^{\!2} = N(n,n)
 \]
-because $n^{7/2}+\frac{n^3}{2}\le \frac{n^4}{4} \iff \sqrt{n} \ge 4 + \frac{2}{\sqrt{n}}$ holds for all $n\ge 16$ (in fact $n^{3/2} + \frac{n}{2} \le \frac{(n+1)^2}{4}$ already holds for all $n\ge 13$!). Thus $z(n,n) < r_{\mathrm{lb}}(n,n)\le \BSR(n,n)$ for every $n\ge 9$, and $\BSR(n,n)/z(n,n) \ge \frac{(1-1/\sqrt{2})n^2 - O(n)}{n^{3/2} + n/2} = \Omega(\sqrt{n})$. \qedhere
+for every $n\ge 16$. Thus $z(n,n) < r_{\mathrm{lb}}(n,n)\le \BSR(n,n)$ for every $n\ge 9$, and $\BSR(n,n)/z(n,n) \ge \frac{(1-1/\sqrt{2})n^2 - O(n)}{n^{3/2} + n/2} = \Omega(\sqrt{n})$. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -435,6 +435,11 @@ preprint, arXiv:2601.04965, January 2026.
 C.~Cui, L.~Qi, and Y.~Xu,
 \emph{Sum of squares rank of biquadratic forms and the Zarankiewicz number},
 preprint, arXiv:2602.07844, February 2026.
+
+\bibitem{CQX26c}
+L.~Qi, C.~Cui, and Y.~Xu,
+\emph{Biquadratic SOS rank and augmented Zarankiewicz number},
+preprint, arXiv:2603.04912, March 2026.
 
 \bibitem{Guy69}
 R.~K.~Guy,
